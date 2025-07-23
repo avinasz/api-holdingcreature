@@ -40,7 +40,7 @@ public class HoldingCreatureApiApplication {
 
 	@SuppressWarnings("deprecation")
 	private ApiInfo apiDetails() {
-		return new ApiInfo("Restaurant API", "description", "1.0", "termsOfServiceUrl", "SHERPA-TECH", "license",
+		return new ApiInfo("Holding Creature API", "description", "1.0", "termsOfServiceUrl", "HOLDING-CREATURE", "license",
 				"licenseUrl");
 
 	}
