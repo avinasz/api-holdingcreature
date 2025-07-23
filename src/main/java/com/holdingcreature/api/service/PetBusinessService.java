@@ -19,7 +19,7 @@ public interface PetBusinessService {
 
 	public Page<PetBusiness> getPetBusiness(int pageNumber, int perPage, Map<String, String> sortingParameters);
 
-	public PetBusiness verifyPetBusiness(String id, String verifiedBy);
+	public PetBusiness verify(String id, String verifiedBy);
 
 	public boolean existById(String petBusinressId);
 
