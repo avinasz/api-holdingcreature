@@ -61,14 +61,14 @@ public class UserServiceImpl implements UserService {
        // this.smsService = smsService;
     }
 //
-//    @Transactional(readOnly = true)
-//    public User getUserByUsername(String username) {
-//        User user = userRepository.getUserByUsername(username);
-//        if (user == null) {
-//            throw new NotFoundException(ErrorCode.NOT_FOUND.getCode(), ErrorCode.NOT_FOUND.name(), ErrorCode.NOT_FOUND.getMessage());
-//        }
-//        return user;
-//    }
+    @Transactional(readOnly = true)
+    public User getUserByUsername(String username) {
+        User user = userRepository.getUserByUsername(username);
+        if (user == null) {
+            throw new NotFoundException(ErrorCode.NOT_FOUND.getCode(), ErrorCode.NOT_FOUND.name(), ErrorCode.NOT_FOUND.getMessage());
+        }
+        return user;
+    }
 
     @Transactional
     public User saveUser(User user) {
@@ -145,11 +145,11 @@ public class UserServiceImpl implements UserService {
         return null;
     }
 
-//    @Override
-//    public Boolean userExistByUsername(String username) {
-//        User user = userRepository.getUserByUsername(username);
-//        return user != null;
-//    }
+    @Override
+    public Boolean userExistByUsername(String username) {
+        User user = userRepository.getUserByUsername(username);
+        return user != null;
+    }
 
     @Transactional(readOnly = true)
     public User login(String username, String password) {
@@ -209,17 +209,9 @@ public class UserServiceImpl implements UserService {
 		return null;
 	}
 
-	@Override
-	public User getUserByUsername(String username) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+	
 
-	@Override
-	public Boolean userExistByUsername(String username) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+	
 
 //    @Override
 //    public User verifyAccount(String username, String clientId) {

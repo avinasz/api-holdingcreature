@@ -10,6 +10,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.OneToMany;
+import javax.persistence.Table;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
@@ -19,6 +20,8 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
+@Table(name="user")
+
 public class User {
 	@Id
 	@Column
@@ -35,6 +38,8 @@ public class User {
 	private String phoneNumber;
 	
 	private String salt;
+	
+	private String email;
 	
 	 @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
 	    @JoinColumn(name = "role_id")

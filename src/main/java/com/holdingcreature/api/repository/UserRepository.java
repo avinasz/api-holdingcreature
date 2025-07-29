@@ -3,7 +3,6 @@ package com.holdingcreature.api.repository;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.holdingcreature.api.model.User;
@@ -11,6 +10,9 @@ import com.holdingcreature.api.model.User;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, String> {
+	@EntityGraph(attributePaths = { "role","petBusiness" }, type = EntityGraph.EntityGraphType.LOAD)
+	@Query("SELECT u FROM User u WHERE u.userName=:username")
+	 public User getUserByUsername(String username);
 
 //	@EntityGraph(attributePaths = { "role","restaurants" }, type = EntityGraph.EntityGraphType.LOAD)
 //	@Query("SELECT u FROM User u WHERE u.username=:username")
