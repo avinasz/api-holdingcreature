@@ -1,6 +1,7 @@
 package com.holdingcreature.api.model;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.CascadeType;
@@ -10,10 +11,10 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToMany;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import javax.persistence.Table;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -62,6 +63,9 @@ private String address;
  
  @Column(name="cover_photo_url", nullable=true)
  private String coverPicUrl;
+ 
+	@OneToMany(mappedBy = "petBusiness", cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+	private List<Event> events = new ArrayList<>();
  
 
 

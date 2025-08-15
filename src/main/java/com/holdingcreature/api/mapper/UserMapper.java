@@ -5,6 +5,7 @@ import org.mapstruct.Mapping;
 import org.springframework.beans.factory.annotation.Value;
 
 import com.holdingcreature.api.dto.LoginResponseDto;
+import com.holdingcreature.api.dto.UserResponseDto;
 import com.holdingcreature.api.model.User;
 
 import io.jsonwebtoken.Jwts;
@@ -22,6 +23,6 @@ protected String jwtKey;
 @Mapping(target = "token", expression = "java(Jwts.builder().setSubject(user.getUserName()).signWith(SignatureAlgorithm.HS256, jwtKey.getBytes()).compact())")
 public abstract LoginResponseDto userToLoginResponseDto(User user);
 
-//public abstract UserResponseDto userToUserResponseDto(User user);
+public abstract UserResponseDto userToUserResponseDto(User user);
 
 }

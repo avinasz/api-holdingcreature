@@ -4,7 +4,7 @@ import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
 @Getter
-public enum SparrowError {
+public enum SpaError {
 
     FIELD_MISSING(1000, "A required field is missing", HttpStatus.BAD_REQUEST),
     INVALID_IP_ADDRESS(1001, "Invalid IP Address", HttpStatus.FORBIDDEN),
@@ -23,16 +23,16 @@ public enum SparrowError {
     private final String errorDescription;
     private final HttpStatus httpStatus;
 
-    SparrowError(int code, String errorDescription, HttpStatus httpStatus) {
+    SpaError(int code, String errorDescription, HttpStatus httpStatus) {
         this.code = code;
         this.errorDescription = errorDescription;
         this.httpStatus = httpStatus;
     }
 
-    public static SparrowError getErrorDetail(int errorCode) {
-        for (SparrowError sparrowError : SparrowError.values()) {
-            if (sparrowError.getCode() == errorCode) {
-                return sparrowError;
+    public static SpaError getErrorDetail(int errorCode) {
+        for (SpaError spaError : SpaError.values()) {
+            if (spaError.getCode() == errorCode) {
+                return spaError;
             }
         }
         return null;

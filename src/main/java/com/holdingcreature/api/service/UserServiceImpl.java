@@ -32,6 +32,10 @@ import com.holdingcreature.api.model.User;
 import com.holdingcreature.api.repository.UserRepository;
 import com.holdingcreature.api.util.MiscUtil;
 import com.holdingcreature.api.util.PasswordValidator;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
+import io.jsonwebtoken.Jwts;
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -125,6 +129,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public User getUserById(String id) {
         Optional<User> user = userRepository.findById(id);
+        System.out.println(user.isPresent());
         if (user.isPresent()) {
             return user.get();
         }
@@ -186,10 +191,12 @@ public class UserServiceImpl implements UserService {
     }
 
 	@Override
-	public String verifyJwt(String token) {
-		// TODO Auto-generated method stub
-		return null;
-	}
+	 public String verifyJwt(String token) {
+        Jws<Claims> claims = Jwts.parser()
+                .setSigningKey(jwtKey.getBytes())
+                .parseClaimsJws(token);
+        return claims.getBody().getSubject();
+    }
 
 	@Override
 	public User verifyAccount(String username, String clientId) {

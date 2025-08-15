@@ -8,6 +8,7 @@ import com.holdingcreature.api.model.User;
 
 
 
+
 public interface UserService {
 	public User getUserByUsername(String username);
 
@@ -39,4 +40,8 @@ public interface UserService {
 	
 	public User uploadCover(String userId, MultipartFile coverImage) throws IOException;
 
+	
+	
+	
+	
 }

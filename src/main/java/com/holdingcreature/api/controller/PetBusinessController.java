@@ -1,0 +1,79 @@
+package com.holdingcreature.api.controller;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
+
+import javax.validation.Valid;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.http.ResponseEntity;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.holdingcreature.api.constant.ErrorCode;
+import com.holdingcreature.api.constant.EventType;
+import com.holdingcreature.api.dto.ApiResponse;
+import com.holdingcreature.api.dto.PetBusinessVerificationRequestDto;
+import com.holdingcreature.api.mapper.PetBusinessMapper;
+import com.holdingcreature.api.model.Event;
+import com.holdingcreature.api.model.Notification;
+import com.holdingcreature.api.model.PetBusiness;
+import com.holdingcreature.api.service.PetBusinessService;
+import com.holdingcreature.api.util.Urls;
+
+
+@RestController
+public class PetBusinessController {
+
+	@Autowired
+	private PetBusinessService petBusinessService;
+
+	@Autowired
+	PetBusinessMapper petBusinessMapper;
+	
+	private static <T> Collector<T, ?, T> toSingleton() {
+		return Collectors.collectingAndThen(Collectors.toList(), list -> {
+			if (list.size() != 1) {
+				throw new IllegalStateException();
+			}
+			return list.get(0);
+		});
+	}
+
+	@GetMapping(Urls.PETBUSINESS_READ)
+	public ResponseEntity<ApiResponse<?>> getPetBusinessUser(@PathVariable int pageNumber, @PathVariable int perPage,
+			@RequestParam(required = false) Map<String, String> sortiNgParamerers, Model model) {
+		Page<PetBusiness> petBusinessPage = petBusinessService.getPetBusiness(pageNumber - 1, perPage,
+				sortiNgParamerers);
+		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
+				petBusinessPage.getContent().stream()
+						.map(petBusiness -> petBusinessMapper.petBusinessToPetBusinessResponseDto(petBusiness))
+						.collect(Collectors.toList())));
+
+	}
+	
+	@PatchMapping(Urls.PETBUSINESS_VERIFY)
+	public ResponseEntity<ApiResponse<?>> verifyPetBusiness(@PathVariable String PetBusinessId,
+			@Valid @RequestBody PetBusinessVerificationRequestDto petBusinessVerifyRequestDto) {
+		PetBusiness updatedPetBusiness = petBusinessService.verifyPetBusiness(PetBusinessId,
+				petBusinessVerifyRequestDto.getVerifiedBy());
+		Event petBusinessVerificationEvent = updatedPetBusiness.getEvents().stream()
+				.filter(event -> event.getEventType().equalsIgnoreCase(EventType.PETBUSINESS_VERIFICATION.name()))
+				.collect(toSingleton());
+		List<Notification> notificationsToSend = petBusinessVerificationEvent.getNotifications().stream()
+				.filter(notification -> notification.getReceiver().equals(updatedPetBusiness.getUser()))
+				.collect(Collectors.toList());
+		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
+				petBusinessMapper.getPetBusinessVerificationResponse(updatedPetBusiness, notificationsToSend)));
+	}
+
+
+}
