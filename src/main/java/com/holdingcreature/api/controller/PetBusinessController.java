@@ -22,6 +22,7 @@ import com.holdingcreature.api.constant.ErrorCode;
 import com.holdingcreature.api.constant.EventType;
 import com.holdingcreature.api.dto.ApiResponse;
 import com.holdingcreature.api.dto.PetBusinessVerificationRequestDto;
+import com.holdingcreature.api.dto.PetBusinessVerifyRequestDto;
 import com.holdingcreature.api.mapper.PetBusinessMapper;
 import com.holdingcreature.api.model.Event;
 import com.holdingcreature.api.model.Notification;
@@ -61,9 +62,10 @@ public class PetBusinessController {
 	}
 	
 	@PatchMapping(Urls.PETBUSINESS_VERIFY)
-	public ResponseEntity<ApiResponse<?>> verifyPetBusiness(@PathVariable String PetBusinessId,
-			@Valid @RequestBody PetBusinessVerificationRequestDto petBusinessVerifyRequestDto) {
-		PetBusiness updatedPetBusiness = petBusinessService.verifyPetBusiness(PetBusinessId,
+	public ResponseEntity<ApiResponse<?>> verifyPetBusiness(@PathVariable String petBusinessId,
+			@Valid @RequestBody PetBusinessVerifyRequestDto petBusinessVerifyRequestDto) {
+		System.out.println("petBusinessId"+petBusinessId);
+		PetBusiness updatedPetBusiness = petBusinessService.verifyPetBusiness(petBusinessId,
 				petBusinessVerifyRequestDto.getVerifiedBy());
 		Event petBusinessVerificationEvent = updatedPetBusiness.getEvents().stream()
 				.filter(event -> event.getEventType().equalsIgnoreCase(EventType.PETBUSINESS_VERIFICATION.name()))

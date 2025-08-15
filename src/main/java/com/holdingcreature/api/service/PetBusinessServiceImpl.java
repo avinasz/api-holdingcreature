@@ -1,8 +1,10 @@
 package com.holdingcreature.api.service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -14,16 +16,30 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.holdingcreature.api.constant.ErrorCode;
+import com.holdingcreature.api.constant.EventType;
 import com.holdingcreature.api.dto.PetBusinessInfoEdit;
 import com.holdingcreature.api.exception.NotFoundException;
+import com.holdingcreature.api.model.Event;
+import com.holdingcreature.api.model.Notification;
 import com.holdingcreature.api.model.PetBusiness;
+import com.holdingcreature.api.model.User;
 import com.holdingcreature.api.repository.PetBusinessRepository;
+import com.holdingcreature.api.repository.UserRepository;
+import com.holdingcreature.api.util.MiscUtil;
+
+
 
 @Service
 public class PetBusinessServiceImpl  implements PetBusinessService{
 	
 	@Autowired
 	PetBusinessRepository petBusinessRepository;
+	
+	@Autowired
+	UserRepository userRepository;
+	
+	@Autowired
+	MiscUtil misUtil;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -63,8 +79,46 @@ public class PetBusinessServiceImpl  implements PetBusinessService{
 
 	@Override
 	public PetBusiness verifyPetBusiness(String id, String verifiedBy) {
-		// TODO Auto-generated method stub
-		return null;
+		Optional<PetBusiness> petBusiness = petBusinessRepository.findById(id);
+		if (petBusiness.isPresent()) {
+			if (petBusiness.get().isVerified()) {
+				throw new com.holdingcreature.api.exception.IllegalAttemptException(ErrorCode.ALREADY_VERIFIED.getCode(),
+						ErrorCode.ALREADY_VERIFIED.name(), ErrorCode.ALREADY_VERIFIED.getMessage());
+			}
+			PetBusiness petBusinessToBeUpdated = petBusiness.get();
+			petBusinessToBeUpdated.setVerified(true);
+			Event event = getEvent(petBusinessToBeUpdated, verifiedBy);
+			Notification notification = getNotification(event, petBusinessToBeUpdated.getUser());
+			event.getNotifications().add(notification);
+			petBusinessToBeUpdated.getEvents().add(event);
+			return petBusinessToBeUpdated;
+		}
+		throw new NotFoundException(ErrorCode.NOT_FOUND.getCode(), ErrorCode.NOT_FOUND.name(),
+				String.format(ErrorCode.NOT_FOUND.getMessage(), "PetBusinessId"));
+
+	}
+	
+
+	private Event getEvent(PetBusiness petBusiness, String verifiedBy) {
+		User user = userRepository.getUserByUsername(verifiedBy);
+		Event event = new Event();
+		event.setId(misUtil.generateId());
+		event.setPetBusiness(petBusiness);
+		event.setEventType(EventType.PETBUSINESS_VERIFICATION.name());
+		event.setCreated(LocalDateTime.now());
+		event.setTriggeredBy(user);
+		return event;
+	}
+
+	private Notification getNotification(Event event, User receiver) {
+		Notification notification = new Notification();
+		notification.setCreated(LocalDateTime.now());
+		notification.setId(misUtil.generateId());
+		notification.setRead(false);
+		notification.setMessage("MESSSAGE");
+		notification.setEvent(event);
+		notification.setReceiver(receiver);
+		return notification;
 	}
 
 	@Override
