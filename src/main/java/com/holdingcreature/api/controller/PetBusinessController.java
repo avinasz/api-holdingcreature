@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,7 +31,6 @@ import com.holdingcreature.api.model.PetBusiness;
 import com.holdingcreature.api.service.PetBusinessService;
 import com.holdingcreature.api.util.Urls;
 
-
 @RestController
 public class PetBusinessController {
 
@@ -39,7 +39,7 @@ public class PetBusinessController {
 
 	@Autowired
 	PetBusinessMapper petBusinessMapper;
-	
+
 	private static <T> Collector<T, ?, T> toSingleton() {
 		return Collectors.collectingAndThen(Collectors.toList(), list -> {
 			if (list.size() != 1) {
@@ -49,7 +49,7 @@ public class PetBusinessController {
 		});
 	}
 
-	@GetMapping(Urls.PETBUSINESS_READ)
+	@GetMapping(Urls.PETBUSINESSESS_READ)
 	public ResponseEntity<ApiResponse<?>> getPetBusinessUser(@PathVariable int pageNumber, @PathVariable int perPage,
 			@RequestParam(required = false) Map<String, String> sortiNgParamerers, Model model) {
 		Page<PetBusiness> petBusinessPage = petBusinessService.getPetBusiness(pageNumber - 1, perPage,
@@ -60,11 +60,11 @@ public class PetBusinessController {
 						.collect(Collectors.toList())));
 
 	}
-	
-	@PatchMapping(Urls.PETBUSINESS_VERIFY)
+
+	@PutMapping(Urls.PETBUSINESS_VERIFY)
 	public ResponseEntity<ApiResponse<?>> verifyPetBusiness(@PathVariable String petBusinessId,
 			@Valid @RequestBody PetBusinessVerifyRequestDto petBusinessVerifyRequestDto) {
-		System.out.println("petBusinessId"+petBusinessId);
+		System.out.println("petBusinessId" + petBusinessId);
 		PetBusiness updatedPetBusiness = petBusinessService.verifyPetBusiness(petBusinessId,
 				petBusinessVerifyRequestDto.getVerifiedBy());
 		Event petBusinessVerificationEvent = updatedPetBusiness.getEvents().stream()
@@ -77,5 +77,11 @@ public class PetBusinessController {
 				petBusinessMapper.getPetBusinessVerificationResponse(updatedPetBusiness, notificationsToSend)));
 	}
 
+	@GetMapping(Urls.PETBUSINESS_READ)
+	public ResponseEntity<ApiResponse<?>> readPetBusinessRead(@PathVariable String petBusinessId) {
+		PetBusiness petBusiness = petBusinessService.getPetBusinessById(petBusinessId);
+		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
+				petBusinessMapper.petBusinessToPetBusinessResponseDto(petBusiness)));
 
+	}
 }
