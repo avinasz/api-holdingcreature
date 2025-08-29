@@ -23,7 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.holdingcreature.api.constant.ErrorCode;
 import com.holdingcreature.api.constant.EventType;
 import com.holdingcreature.api.dto.AboutUsContentAddDto;
+import com.holdingcreature.api.dto.AboutUsContentRequestDto;
 import com.holdingcreature.api.dto.ApiResponse;
+import com.holdingcreature.api.dto.PetBusinessInfoEdit;
 import com.holdingcreature.api.dto.PetBusinessVerificationRequestDto;
 import com.holdingcreature.api.dto.PetBusinessVerifyRequestDto;
 import com.holdingcreature.api.mapper.ContentMapper;
@@ -36,7 +38,6 @@ import com.holdingcreature.api.service.ContentService;
 import com.holdingcreature.api.service.PetBusinessService;
 import com.holdingcreature.api.util.Urls;
 
-
 @RestController
 public class PetBusinessController {
 
@@ -45,7 +46,7 @@ public class PetBusinessController {
 
 	@Autowired
 	PetBusinessMapper petBusinessMapper;
-	
+
 	@Autowired
 	ContentService contentService;
 
@@ -93,7 +94,7 @@ public class PetBusinessController {
 				petBusinessMapper.petBusinessToPetBusinessResponseDto(petBusiness)));
 
 	}
-	
+
 	@GetMapping(value = Urls.PETBUSINESS_CONTENT_READ, produces = "application/json")
 	public ResponseEntity<ApiResponse<?>> getPetBusinessAboutPage(@PathVariable String petBusinessId,
 			@PathVariable String contentType) {
@@ -107,7 +108,7 @@ public class PetBusinessController {
 					ContentMapper.INSTANCE.contentToContentDto(content)));
 		}
 	}
-	
+
 	@PostMapping(value = Urls.PETBUSINESS_CONTENT_ADD, produces = "application/json")
 	public ResponseEntity<ApiResponse<?>> addPetBusinessAboutUsPageContents(@PathVariable String petBusinessId,
 			@PathVariable(required = true) String contentType,
@@ -116,5 +117,21 @@ public class PetBusinessController {
 		return ResponseEntity.ok(
 				ApiResponse.forSuccess(ErrorCode.OK.getCode(), ContentMapper.INSTANCE.contentToContentDto(content)));
 
+	}
+
+	@PutMapping(value = Urls.PETBUSINESS_CONTENT_UPDATE, produces = "application/json")
+	public ResponseEntity<ApiResponse<?>> editPetBusinessAboutContent(
+			@PathVariable(name = "contentId") String contentId, @Valid @RequestBody AboutUsContentRequestDto content) {
+		Content contentObj = contentService.updateContent(contentId, content);
+		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
+				ContentMapper.INSTANCE.contentToAboutUsContentUpdateDto(contentObj)));
+	}
+
+	@PutMapping(Urls.PETBUSINESS_OFFICIAL_INFO_EDIT)
+	public ResponseEntity<ApiResponse<?>> updatePetBusinessInfo(@PathVariable String petBusinessId,
+			@RequestBody PetBusinessInfoEdit petBusinessInfoEdit) {
+		PetBusiness petBusiness = petBusinessService.updatePetBusinessInfo(petBusinessId, petBusinessInfoEdit);
+		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
+				petBusinessMapper.petBusinessToPetBusinessResponseDto(petBusiness)));
 	}
 }
