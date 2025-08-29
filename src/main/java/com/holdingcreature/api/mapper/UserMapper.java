@@ -8,6 +8,7 @@ import com.holdingcreature.api.dto.LoginResponseDto;
 import com.holdingcreature.api.dto.UserResponseDto;
 import com.holdingcreature.api.model.User;
 
+import io.jsonwebtoken.Jwt;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 

@@ -10,5 +10,8 @@ public class Urls {
 
 	public static final String PETBUSINESS_VERIFY = "/api/pet-businessess/{petBusinessId}/verify";
 	public static final String PETBUSINESS_READ = "/api/pet-business/{petBusinessId}";
+	public static final String PETBUSINESS_CONTENT_READ = "/api/restaurants/{petBusinessId}/content/{contentType}";
+	public static final String PETBUSINESS_CONTENT_ADD = "/api/pet-business/{petBusinessId}/content/{contentType}";
+
 
 }

@@ -78,6 +78,7 @@ public class PetBusinessServiceImpl  implements PetBusinessService{
 	}
 
 	@Override
+	@Transactional
 	public PetBusiness verifyPetBusiness(String id, String verifiedBy) {
 		Optional<PetBusiness> petBusiness = petBusinessRepository.findById(id);
 		if (petBusiness.isPresent()) {

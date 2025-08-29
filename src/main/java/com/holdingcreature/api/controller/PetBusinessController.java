@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,15 +22,20 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.holdingcreature.api.constant.ErrorCode;
 import com.holdingcreature.api.constant.EventType;
+import com.holdingcreature.api.dto.AboutUsContentAddDto;
 import com.holdingcreature.api.dto.ApiResponse;
 import com.holdingcreature.api.dto.PetBusinessVerificationRequestDto;
 import com.holdingcreature.api.dto.PetBusinessVerifyRequestDto;
+import com.holdingcreature.api.mapper.ContentMapper;
 import com.holdingcreature.api.mapper.PetBusinessMapper;
+import com.holdingcreature.api.model.Content;
 import com.holdingcreature.api.model.Event;
 import com.holdingcreature.api.model.Notification;
 import com.holdingcreature.api.model.PetBusiness;
+import com.holdingcreature.api.service.ContentService;
 import com.holdingcreature.api.service.PetBusinessService;
 import com.holdingcreature.api.util.Urls;
+
 
 @RestController
 public class PetBusinessController {
@@ -39,6 +45,9 @@ public class PetBusinessController {
 
 	@Autowired
 	PetBusinessMapper petBusinessMapper;
+	
+	@Autowired
+	ContentService contentService;
 
 	private static <T> Collector<T, ?, T> toSingleton() {
 		return Collectors.collectingAndThen(Collectors.toList(), list -> {
@@ -82,6 +91,30 @@ public class PetBusinessController {
 		PetBusiness petBusiness = petBusinessService.getPetBusinessById(petBusinessId);
 		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
 				petBusinessMapper.petBusinessToPetBusinessResponseDto(petBusiness)));
+
+	}
+	
+	@GetMapping(value = Urls.PETBUSINESS_CONTENT_READ, produces = "application/json")
+	public ResponseEntity<ApiResponse<?>> getPetBusinessAboutPage(@PathVariable String petBusinessId,
+			@PathVariable String contentType) {
+		if (contentType.trim().equalsIgnoreCase("all")) {
+			List<Content> content = contentService.getAboutDetails(petBusinessId);
+			return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
+					ContentMapper.INSTANCE.contentListToContentDtoList(content)));
+		} else {
+			Content content = contentService.getAboutDetailsByType(petBusinessId, contentType);
+			return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
+					ContentMapper.INSTANCE.contentToContentDto(content)));
+		}
+	}
+	
+	@PostMapping(value = Urls.PETBUSINESS_CONTENT_ADD, produces = "application/json")
+	public ResponseEntity<ApiResponse<?>> addPetBusinessAboutUsPageContents(@PathVariable String petBusinessId,
+			@PathVariable(required = true) String contentType,
+			@Valid @RequestBody AboutUsContentAddDto aboutUsContentAddDto) {
+		Content content = contentService.saveAboutUsContent(petBusinessId, contentType, aboutUsContentAddDto);
+		return ResponseEntity.ok(
+				ApiResponse.forSuccess(ErrorCode.OK.getCode(), ContentMapper.INSTANCE.contentToContentDto(content)));
 
 	}
 }
