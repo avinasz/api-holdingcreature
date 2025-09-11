@@ -129,9 +129,25 @@ public class PetBusinessServiceImpl  implements PetBusinessService{
 	}
 
 	@Override
+	@Transactional
 	public PetBusiness updatePetBusinessInfo(String petBusinessId, PetBusinessInfoEdit PetBusinessInfoEdit) {
-		// TODO Auto-generated method stub
-		return null;
+
+		Optional<PetBusiness> petBusiness = petBusinessRepository.findById(petBusinessId);
+		if (petBusiness.isPresent()) {
+			petBusiness.get().setAddress(PetBusinessInfoEdit.getParsedAddress());
+			petBusiness.get().setLatitude(PetBusinessInfoEdit.getLatitude());
+			petBusiness.get().setLongitude(PetBusinessInfoEdit.getLongitude());
+			petBusiness.get().setAbnNumber(Long.parseLong(PetBusinessInfoEdit.getAbnNumber()));
+			petBusiness.get().setName(PetBusinessInfoEdit.getPetBusinessName());
+			petBusiness.get().setPhoneNumber(PetBusinessInfoEdit.getPhoneNumber());
+			petBusiness.get().setEmail(PetBusinessInfoEdit.getEmail());
+			return petBusiness.get();
+		} else {
+
+			throw new NotFoundException(ErrorCode.NOT_FOUND.getCode(), ErrorCode.NOT_FOUND.name(),
+					String.format(ErrorCode.NOT_FOUND.getMessage(), "petBusinessId"));
+		}
+	
 	}
 
 	@Override
