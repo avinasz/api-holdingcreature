@@ -16,6 +16,7 @@ public class Urls {
 	public static final String PETBUSINESS_OFFICIAL_INFO_EDIT = "/api/pet-business/{petBusinessId}/officials-informations";
 	public static final String PET_SERVICE_ADD = "/api/add/pet-service";
 	public static final String PET_SERVICE_DELETE = "/api/petservice/delete/{petServiceId}";
+	public static final String PET_SERVICE_READ = "/api/petservice/read";
 
 
 }
