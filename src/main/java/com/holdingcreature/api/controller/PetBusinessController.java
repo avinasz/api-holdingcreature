@@ -134,4 +134,5 @@ public class PetBusinessController {
 		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
 				petBusinessMapper.petBusinessToPetBusinessResponseDto(petBusiness)));
 	}
+
 }

@@ -66,6 +66,9 @@ private String address;
  
 	@OneToMany(mappedBy = "petBusiness", cascade = { CascadeType.PERSIST, CascadeType.MERGE })
 	private List<Event> events = new ArrayList<>();
+	
+	@OneToMany(mappedBy = "petBusiness")
+	private List<PetService> petServices = new ArrayList<>();
  
 
 

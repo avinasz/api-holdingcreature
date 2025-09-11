@@ -14,13 +14,15 @@ import com.holdingcreature.api.model.Notification;
 import com.holdingcreature.api.model.PetBusiness;
 
 @Mapper(componentModel = "spring")
-public interface PetBusinessMapper {
-    PetBusinessResponseDto petBusinessToPetBusinessResponseDto(PetBusiness petBusiness);
+public abstract class PetBusinessMapper {
+   public abstract PetBusinessResponseDto petBusinessToPetBusinessResponseDto(PetBusiness petBusiness);
     
-    List<PetBusiness> petBusinessessToListOfPetBusinessResponseDto(List<PetBusiness> restaurants);
+    abstract List<PetBusiness> petBusinessessToListOfPetBusinessResponseDto(List<PetBusiness> restaurants);
 
     @Mapping(source = "notifications", target = "notificationIds", qualifiedByName = "notificationToNotificationId")
     @Mapping(source="petBusiness.id", target="id")
+	public
+	abstract
     PetBusinessVerificationResponseDto getPetBusinessVerificationResponse(PetBusiness petBusiness, List<Notification> notifications);
 
     @Named("notificationToNotificationId")
