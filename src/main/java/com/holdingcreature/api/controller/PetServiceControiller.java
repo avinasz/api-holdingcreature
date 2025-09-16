@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.holdingcreature.api.constant.ErrorCode;
 import com.holdingcreature.api.dto.ApiResponse;
@@ -21,7 +22,7 @@ import com.holdingcreature.api.repository.PetServiceRepo;
 import com.holdingcreature.api.service.PetServiceService;
 import com.holdingcreature.api.util.Urls;
 @Controller
-public class petServiceControiller {
+public class PetServiceControiller {
 	@Autowired
 	PetServiceService petServiceService;
 	
@@ -29,7 +30,7 @@ public class petServiceControiller {
 	PetServiceRepo petServiceRepo; 
 
 	@PostMapping(value = Urls.PET_SERVICE_ADD)
-	public ResponseEntity<ApiResponse<?>> addPetService(@Valid @RequestBody PetServiceAddDto petService) {
+	public ResponseEntity<ApiResponse<?>> addPetServiceByAdmin(@Valid @RequestBody PetServiceAddDto petService) {
 		PetService petServiceToBeSaved = petServiceService.savePetService(petService);
 		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(), petServiceToBeSaved));
 	}
@@ -42,7 +43,17 @@ public class petServiceControiller {
 	
 	@GetMapping(Urls.PET_SERVICE_READ)
 	public ResponseEntity<ApiResponse<?>> getpetServices() {
-		List<PetService> petServices = petServiceRepo.findAll();
+		List<PetService> petServices = petServiceRepo.findPetServicesListAddedbyAdmin();
+		
+		
+		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
+				petServices));
+	}
+	@GetMapping(Urls.PET_SERVICE_SEARCH_BY_NAME)
+	public ResponseEntity<ApiResponse<?>> searchPetServicesByName(@RequestParam String searchText) {
+		List<PetService> petServices = petServiceRepo.searchPetServiceByText(searchText);
+		
+		
 		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
 				petServices));
 	}

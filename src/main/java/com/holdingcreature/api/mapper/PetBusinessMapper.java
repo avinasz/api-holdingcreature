@@ -17,11 +17,12 @@ import com.holdingcreature.api.model.PetBusiness;
 public abstract class PetBusinessMapper {
    public abstract PetBusinessResponseDto petBusinessToPetBusinessResponseDto(PetBusiness petBusiness);
     
-    abstract List<PetBusiness> petBusinessessToListOfPetBusinessResponseDto(List<PetBusiness> restaurants);
+    public abstract List<PetBusiness> petBusinessessToListOfPetBusinessResponseDto(List<PetBusiness> petBusinesses);
 
     @Mapping(source = "notifications", target = "notificationIds", qualifiedByName = "notificationToNotificationId")
     @Mapping(source="petBusiness.id", target="id")
 	public
+	
 	abstract
     PetBusinessVerificationResponseDto getPetBusinessVerificationResponse(PetBusiness petBusiness, List<Notification> notifications);
 

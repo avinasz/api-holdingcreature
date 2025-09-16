@@ -21,7 +21,7 @@ public class PetService {
     @Id
     private String id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String name; // e.g., Grooming, Vet Consultation
 
     @Column(length = 500)
@@ -34,6 +34,13 @@ public class PetService {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "pet_business_id")
 	private PetBusiness petBusiness;
+	
+	@Column
+	private Double price;
+	@Column
+	private String duration;
+	@Column
+	private String notes;
 
 
 }

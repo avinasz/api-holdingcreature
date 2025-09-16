@@ -12,7 +12,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -26,16 +25,21 @@ import com.holdingcreature.api.dto.AboutUsContentAddDto;
 import com.holdingcreature.api.dto.AboutUsContentRequestDto;
 import com.holdingcreature.api.dto.ApiResponse;
 import com.holdingcreature.api.dto.PetBusinessInfoEdit;
-import com.holdingcreature.api.dto.PetBusinessVerificationRequestDto;
 import com.holdingcreature.api.dto.PetBusinessVerifyRequestDto;
+import com.holdingcreature.api.dto.PetServiceAddByPetBusinessDto;
+import com.holdingcreature.api.dto.PetServiceEditDto;
+import com.holdingcreature.api.dto.PetServiceResponseDto;
 import com.holdingcreature.api.mapper.ContentMapper;
 import com.holdingcreature.api.mapper.PetBusinessMapper;
+import com.holdingcreature.api.mapper.PetServiceMapper;
 import com.holdingcreature.api.model.Content;
 import com.holdingcreature.api.model.Event;
 import com.holdingcreature.api.model.Notification;
 import com.holdingcreature.api.model.PetBusiness;
+import com.holdingcreature.api.model.PetService;
 import com.holdingcreature.api.service.ContentService;
 import com.holdingcreature.api.service.PetBusinessService;
+import com.holdingcreature.api.service.PetServiceService;
 import com.holdingcreature.api.util.Urls;
 
 @RestController
@@ -49,6 +53,12 @@ public class PetBusinessController {
 
 	@Autowired
 	ContentService contentService;
+
+	@Autowired
+	PetServiceService petServiceService;
+	
+	@Autowired
+	PetServiceMapper petServiceMapper;
 
 	private static <T> Collector<T, ?, T> toSingleton() {
 		return Collectors.collectingAndThen(Collectors.toList(), list -> {
@@ -133,6 +143,27 @@ public class PetBusinessController {
 		PetBusiness petBusiness = petBusinessService.updatePetBusinessInfo(petBusinessId, petBusinessInfoEdit);
 		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(),
 				petBusinessMapper.petBusinessToPetBusinessResponseDto(petBusiness)));
+	}
+
+	@PostMapping(Urls.PETBUSINESS_ADD_PET_SERVICE)
+	public ResponseEntity<ApiResponse<?>> addPetServiceByPetBusiness(
+			@Valid @RequestBody PetServiceAddByPetBusinessDto PetServiceAddByPetBusinessDto) {
+
+		List<PetService> petServices = petServiceService.addPetServiceByPetBusiness(PetServiceAddByPetBusinessDto);
+
+		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(), petServiceMapper.petServiceListToPetServiceListResponseDto(petServices)));
+
+	}
+	
+
+	@PostMapping(Urls.PETBUSINESS_EDIT_PET_SERVICE)
+	public ResponseEntity<ApiResponse<?>> editPetServiceByPetBusiness(
+			@Valid @RequestBody PetServiceEditDto PetServiceEditByPetBusinessDto) {
+
+		PetService petService = petServiceService.editPetServiceByPetBusiness(PetServiceEditByPetBusinessDto);
+
+		return ResponseEntity.ok(ApiResponse.forSuccess(ErrorCode.OK.getCode(), petServiceMapper.petServiceToPetServiceResponseDto(petService)));
+
 	}
 
 }
